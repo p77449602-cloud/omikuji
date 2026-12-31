@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 운세 · 신사 오미쿠지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif KR & Gowun Dodum for warm Korean shrine vibe -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vermilion: '#C84B31',
+            'vermilion-dark': '#A33822',
+            gold: '#D4AF37',
+            'gold-light': '#F3E5AB',
+            washi: '#FAF3E0',
+            'washi-dark': '#EFE3C6',
+            ink: '#2D2424',
+            wood: '#5C3A21',
+            'wood-dark': '#3E2514',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif KR"', '"Gowun Batang"', 'serif'],
+            body: ['"Gowun Batang"', '"Noto Serif KR"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Washi paper subtle texture background */
+    body {
+      background-color: #FAF3E0;
+      background-image: 
+        radial-gradient(rgba(200, 75, 49, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 0),
+        linear-gradient(180deg, #FDF8EC 0%, #F5E8CE 100%);
+      background-size: 32px 32px, 48px 48px, 100% 100%;
+      background-position: 0 0, 16px 16px, 0 0;
+      color: #2D2424;
+      font-family: 'Gowun Batang', 'Noto Serif KR', serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Falling cherry blossom petals */
+    #petals-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -10%;
+      background: linear-gradient(135deg, #FFD1DC 0%, #FFB7C5 60%, #FF9AA2 100%);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.75;
+      animation: fall linear infinite;
+      box-shadow: 0 1px 4px rgba(255, 183, 197, 0.4);
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(110vh) translateX(80px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Omikuji Wooden Box Shake Animation */
+    @keyframes omikuji-shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-8px, -10px) rotate(-12deg); }
+      20% { transform: translate(10px, 6px) rotate(12deg); }
+      30% { transform: translate(-10px, -6px) rotate(-14deg); }
+      40% { transform: translate(12px, -8px) rotate(14deg); }
+      50% { transform: translate(-8px, 8px) rotate(-10deg); }
+      60% { transform: translate(8px, -10px) rotate(10deg); }
+      70% { transform: translate(-6px, 4px) rotate(-8deg); }
+      80% { transform: translate(6px, -6px) rotate(8deg); }
+      90% { transform: translate(-4px, 2px) rotate(-4deg); }
+    }
+
+    .shaking {
+      animation: omikuji-shake 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Stick popping out */
+    @keyframes stick-pop {
+      0% { transform: translateY(30px); opacity: 0; }
+      50% { transform: translateY(-55px); opacity: 1; }
+      100% { transform: translateY(-48px); opacity: 1; }
+    }
+
+    .stick-active {
+      animation: stick-pop 0.55s ease-out forwards;
+    }
+
+    /* Omikuji Slip Reveal */
+    @keyframes slip-unroll {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .slip-reveal {
+      animation: slip-unroll 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Rattle visual sound lines */
+    @keyframes rattle-pulse {
+      0% { transform: scale(0.8); opacity: 0; }
+      50% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .rattle-line {
+      animation: rattle-pulse 0.3s ease-out infinite;
+    }
+
+    /* Custom Paper border for Fortune Slip */
+    .omikuji-slip {
+      background: #FFFDF7;
+      background-image: linear-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+      background-size: 100% 28px;
+      box-shadow: 0 18px 40px -10px rgba(45, 36, 36, 0.22), 0 0 0 1px rgba(212, 175, 55, 0.4);
+    }
+
+    .shrine-btn {
+      background: linear-gradient(135deg, #D95338 0%, #B83D24 100%);
+      box-shadow: 0 6px 0 #7E2614, 0 12px 20px rgba(200, 75, 49, 0.3);
+      transition: all 0.15s ease;
+    }
+    .shrine-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #7E2614, 0 15px 24px rgba(200, 75, 49, 0.35);
+    }
+    .shrine-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7E2614, 0 6px 12px rgba(200, 75, 49, 0.25);
+    }
+
+    .gold-badge {
+      background: linear-gradient(135deg, #E8C547 0%, #D4AF37 50%, #B89122 100%);
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+    }
+
+    .wood-box-gradient {
+      background: linear-gradient(90deg, #4A2E19 0%, #6D4527 25%, #845633 50%, #6D4527 75%, #4A2E19 100%);
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    /* Stamp effect */
+    .hanko-stamp {
+      border: 2.5px solid #C84B31;
+      color: #C84B31;
+      border-radius: 6px;
+      transform: rotate(-8deg);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body class="relative pb-16">
+
+  <!-- Background Falling Petals -->
+  <div id="petals-container"></div>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-washi px-6 py-3 rounded-full shadow-xl text-sm sm:text-base font-bold opacity-0 translate-y-6 pointer-events-none flex items-center gap-2 border border-gold/40">
+    <span id="toast-icon">✨</span>
+    <span id="toast-text">복사되었습니다!</span>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 max-w-2xl mx-auto px-4 pt-6 sm:pt-10">
+
+    <!-- Top Header / Torii Gate Accent -->
+    <header class="text-center mb-6 sm:mb-8">
+      <!-- Mini Torii SVG -->
+      <div class="inline-flex justify-center mb-2">
+        <svg width="72" height="52" viewBox="0 0 72 52" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+          <!-- Top Curved Beam (Kasagi) -->
+          <path d="M4 10C22 14 50 14 68 10L66 16C48 20 24 20 6 16L4 10Z" fill="#C84B31"/>
+          <path d="M2 8C22 12 50 12 70 8L69 11C50 15 22 15 3 11L2 8Z" fill="#2D2424"/>
+          <!-- Second Beam (Nuki) -->
+          <rect x="10" y="22" width="52" height="5" rx="1" fill="#C84B31"/>
+          <!-- Center Plaque (Gakuzuka) -->
+          <rect x="32" y="15" width="8" height="10" rx="1" fill="#D4AF37" stroke="#2D2424" stroke-width="1"/>
+          <!-- Pillars -->
+          <rect x="18" y="16" width="6" height="32" fill="#C84B31"/>
+          <rect x="48" y="16" width="6" height="32" fill="#C84B31"/>
+          <!-- Pillar Bases -->
+          <rect x="16" y="44" width="10" height="5" rx="1" fill="#2D2424"/>
+          <rect x="46" y="44" width="10" height="5" rx="1" fill="#2D2424"/>
+        </svg>
+      </div>
+
+      <div class="inline-block bg-vermilion/10 border border-vermilion/30 text-vermilion text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full mb-2">
+        오늘의 운세 · おみくじ
+      </div>
+      <h1 class="font-serif text-3xl sm:text-4xl font-black text-ink tracking-tight leading-snug">
+        신사 <span class="text-vermilion">오미쿠지</span>
+      </h1>
+      <p class="text-sm sm:text-base text-ink/75 mt-1.5">
+        마음을 가다듬고 이름을 적은 뒤, 소원을 빌며 제비를 뽑아보세요.
+      </p>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="bg-washi/80 backdrop-blur-sm border-2 border-gold/40 rounded-3xl p-5 sm:p-8 shadow-xl relative overflow-hidden">
+      <!-- Decorative Corner Ornaments -->
+      <div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-gold/60 rounded-tl-md"></div>
+      <div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-gold/60 rounded-tr-md"></div>
+      <div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-gold/60 rounded-bl-md"></div>
+      <div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-gold/60 rounded-br-md"></div>
+
+      <!-- Sound Toggle -->
+      <button id="sound-toggle" type="button" title="효과음 켜기/끄기" class="absolute top-4 right-5 text-xs bg-washi-dark/80 hover:bg-washi-dark text-ink/80 px-2.5 py-1 rounded-full border border-ink/10 flex items-center gap-1 transition cursor-pointer">
+        <span id="sound-icon">🔊</span>
+        <span id="sound-label">효과음</span>
+      </button>
+
+      <!-- VIEW 1: Draw Stage -->
+      <section id="draw-stage" class="flex flex-col items-center">
+        <!-- Friend Name Input -->
+        <div class="w-full max-w-xs mb-6">
+          <label for="friend-name" class="block text-center text-sm font-bold text-ink/80 mb-1.5">
+            👤 뽑는 사람 이름 (선택)
+          </label>
+          <input
+            type="text"
+            id="friend-name"
+            maxlength="12"
+            placeholder="예: 민수, 지영 (비워둬도 OK)"
+            class="w-full text-center px-4 py-2.5 rounded-2xl border-2 border-gold/40 bg-white/90 focus:bg-white focus:border-vermilion focus:outline-none text-base font-bold text-ink placeholder:text-ink/35 shadow-inner transition"
+          />
+        </div>
+
+        <!-- Interactive Omikuji Wooden Box -->
+        <div class="relative flex flex-col items-center justify-center my-4 select-none">
+          <!-- Rattle Visual Effect (hidden when idle) -->
+          <div id="rattle-fx" class="hidden absolute -top-2 -left-8 text-vermilion font-serif font-black text-xl rattle-line pointer-events-none">
+            달그락!
+          </div>
+          <div id="rattle-fx-2" class="hidden absolute top-10 -right-10 text-gold font-serif font-black text-lg rattle-line pointer-events-none" style="animation-delay: 0.15s;">
+            찰칵!
+          </div>
+
+          <!-- Clickable Box Container -->
+          <div id="omikuji-box-wrapper" class="relative cursor-pointer group" title="클릭해서 제비 뽑기!">
+            <!-- The emerging stick -->
+            <div id="wooden-stick" class="absolute left-1/2 -translate-x-1/2 top-4 w-5 h-28 bg-[#F2D59B] border border-[#B3863B] rounded-t-sm shadow-md flex flex-col items-center pt-1.5 opacity-0 pointer-events-none z-0">
+              <div class="w-full h-2.5 bg-vermilion mb-1.5"></div>
+              <span id="stick-number" class="font-serif font-bold text-[11px] text-ink writing-vertical" style="writing-mode: vertical-rl;">七</span>
+            </div>
+
+            <!-- The Hexagonal-style Wooden Box (제비통) -->
+            <div id="omikuji-box" class="relative z-10 flex flex-col items-center transition-transform duration-200 group-hover:scale-105">
+              <!-- Top Lid -->
+              <div class="w-28 h-6 bg-[#3E2514] rounded-t-xl border-b-2 border-gold/60 flex items-center justify-center shadow-md relative">
+                <!-- Hole -->
+                <div class="w-6 h-2 bg-black/70 rounded-full"></div>
+              </div>
+              <!-- Main Body -->
+              <div class="w-28 h-44 wood-box-gradient border-x-2 border-wood-dark shadow-2xl flex flex-col items-center justify-center relative">
+                <!-- Gold bands -->
+                <div class="w-full h-1.5 bg-gold/70 absolute top-4"></div>
+                <div class="w-full h-1.5 bg-gold/70 absolute bottom-4"></div>
+                <!-- Vertical Paper Label -->
+                <div class="bg-[#FFFDF7] border-2 border-vermilion px-2.5 py-3.5 rounded-sm shadow-inner flex flex-col items-center gap-0.5">
+                  <span class="font-serif font-black text-vermilion text-lg leading-none">お</span>
+                  <span class="font-serif font-black text-ink text-lg leading-none">み</span>
+                  <span class="font-serif font-black text-ink text-lg leading-none">く</span>
+                  <span class="font-serif font-black text-ink text-lg leading-none">じ</span>
+                </div>
+              </div>
+              <!-- Bottom Base -->
+              <div class="w-32 h-5 bg-[#3E2514] rounded-b-xl border-t-2 border-gold/60 shadow-lg"></div>
+            </div>
+          </div>
+
+          <!-- Soft floor shadow -->
+          <div class="w-36 h-4 bg-ink/15 rounded-full blur-sm mt-2"></div>
+        </div>
+
+        <p id="status-text" class="text-sm font-bold text-vermilion/90 h-5 mt-2 mb-4 text-center">
+          제비통을 누르거나 아래 버튼을 눌러주세요!
+        </p>
+
+        <!-- Draw Button -->
+        <button
+          id="draw-btn"
+          type="button"
+          class="shrine-btn text-white font-serif font-bold text-lg sm:text-xl px-10 py-3.5 rounded-full flex items-center gap-2.5 cursor-pointer"
+        >
+          <span>🎋</span>
+          <span>흔들어서 뽑기</span>
+        </button>
+      </section>
+
+      <!-- VIEW 2: Fortune Result Slip -->
+      <section id="result-stage" class="hidden flex-col items-center">
+        <!-- Omikuji Paper Slip Card -->
+        <div id="fortune-card" class="omikuji-slip w-full rounded-2xl p-5 sm:p-7 border-2 border-vermilion/40 relative slip-reveal">
+          <!-- Inner Red Frame -->
+          <div class="border border-vermilion/30 rounded-xl p-4 sm:p-5 relative">
+            <!-- Top Row: Stick Number & Drawer Name -->
+            <div class="flex items-center justify-between border-b-2 border-double border-vermilion/30 pb-3 mb-4">
+              <div class="text-xs sm:text-sm font-bold text-ink/70">
+                제 <span id="res-stick-no" class="text-vermilion font-serif text-base">7</span> 번 제비
+              </div>
+              <div class="bg-vermilion/10 text-vermilion text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+                🎊 <span id="res-name">행운의 주인공</span>님의 운세
+              </div>
+            </div>
+
+            <!-- Grade Stamp & Title -->
+            <div class="text-center my-3 relative">
+              <div class="inline-block gold-badge text-white font-serif font-black text-2xl sm:text-3xl px-6 py-2 rounded-xl tracking-wider mb-3 border border-white/50">
+                <span id="res-grade">초대길 (超大吉)</span>
+              </div>
+              <!-- Cute Red Stamp -->
+              <div class="hanko-stamp absolute -top-2 right-0 sm:right-4 px-2 py-1 text-[10px] sm:text-xs font-serif font-black leading-tight pointer-events-none">
+                대길<br/>인증
+              </div>
+
+              <h2 id="res-title" class="font-serif font-black text-xl sm:text-2xl text-ink mt-1">
+                우주가 당신 편!
+              </h2>
+              <p id="res-quote" class="text-sm sm:text-base text-ink/80 mt-2 bg-washi/80 py-2.5 px-4 rounded-xl border border-gold/30 italic">
+                "오늘 하는 모든 선택이 최고의 결과로 이어집니다."
+              </p>
+            </div>
+
+            <!-- Category Fortunes Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+              <div class="bg-washi/70 border border-gold/30 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-vermilion mb-1">💰 재물운</div>
+                <p id="res-wealth" class="text-sm text-ink/90 leading-relaxed"></p>
+              </div>
+              <div class="bg-washi/70 border border-gold/30 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-vermilion mb-1">📚 학업 · 업무운</div>
+                <p id="res-study" class="text-sm text-ink/90 leading-relaxed"></p>
+              </div>
+              <div class="bg-washi/70 border border-gold/30 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-vermilion mb-1">💕 연애 · 대인운</div>
+                <p id="res-love" class="text-sm text-ink/90 leading-relaxed"></p>
+              </div>
+              <div class="bg-washi/70 border border-gold/30 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-vermilion mb-1">🍀 건강 · 활력운</div>
+                <p id="res-health" class="text-sm text-ink/90 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Lucky Item & Color Bar -->
+            <div class="mt-4 bg-gradient-to-r from-vermilion/10 via-gold/15 to-vermilion/10 border border-gold/40 rounded-xl p-3.5 flex flex-wrap items-center justify-around gap-2 text-center">
+              <div>
+                <span class="text-xs text-ink/60 block">오늘의 럭키 아이템</span>
+                <span id="res-item" class="font-bold text-sm sm:text-base text-ink"></span>
+              </div>
+              <div class="hidden sm:block w-px h-7 bg-gold/40"></div>
+              <div>
+                <span class="text-xs text-ink/60 block">행운의 색상</span>
+                <span id="res-color" class="font-bold text-sm sm:text-base text-ink"></span>
+              </div>
+            </div>
+
+            <!-- Group Mission / Tip -->
+            <div class="mt-4 bg-ink text-washi rounded-xl p-4 relative overflow-hidden">
+              <div class="text-xs font-bold text-gold-light mb-1 flex items-center gap-1.5">
+                <span>🎯</span> 친구들과 함께하는 행운 미션
+              </div>
+              <p id="res-tip" class="text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-6 w-full">
+          <button
+            id="copy-btn"
+            type="button"
+            class="flex-1 min-w-[140px] bg-white hover:bg-washi-dark text-ink border-2 border-gold/60 font-bold text-sm sm:text-base py-3 px-5 rounded-full shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>결과 복사하기</span>
+          </button>
+          <button
+            id="retry-btn"
+            type="button"
+            class="flex-1 min-w-[160px] shrine-btn text-white font-serif font-bold text-sm sm:text-base py-3 px-6 rounded-full flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>🔄</span>
+            <span>다시 뽑기 (다음 친구)</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Group History Log Section -->
+    <section class="mt-8 bg-washi/90 border-2 border-gold/40 rounded-3xl p-5 sm:p-6 shadow-lg">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📜</span>
+          <h3 class="font-serif font-black text-lg sm:text-xl text-ink">친구들의 뽑기 기록</h3>
+          <span id="history-count" class="bg-vermilion text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+        </div>
+        <button
+          id="clear-history-btn"
+          type="button"
+          class="text-xs font-bold text-ink/60 hover:text-vermilion bg-washi-dark/70 hover:bg-vermilion/10 px-3 py-1.5 rounded-full transition cursor-pointer"
+        >
+          기록 초기화
+        </button>
+      </div>
+
+      <!-- History List Container -->
+      <div id="history-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+        <div id="empty-history" class="text-center py-8 text-ink/50 text-sm">
+          아직 뽑은 친구가 없어요!<br/>제비통을 흔들어 오늘의 첫 번째 운세를 확인해 보세요 ⛩️
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-ink/50 mt-8">
+      오늘 하루도 평안하고 좋은 일만 가득하길 바랍니다 ⛩️
+    </footer>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------
+    // 1. 100% POSITIVE OMIKUJI FORTUNE DATABASE (20 Varied Entries)
+    // ---------------------------------------------------------
+    const FORTUNES = [
+      {
+        grade: "초대길 (超大吉)",
+        title: "우주가 당신을 응원합니다!",
+        quote: "지금 마음속으로 바라는 그 일, 생각보다 훨씬 완벽하게 이루어집니다.",
+        wealth: "뜻밖의 횡재수! 공짜 밥이나 선물, 기분 좋은 보너스가 굴러들어옵니다.",
+        study: "집중력 MAX! 1시간 할 일을 10분 만에 끝내도 퀄리티가 최상급입니다.",
+        love: "말 한마디에 호감도가 수직 상승! 주변에서 당신을 찾는 연락이 쏟아집니다.",
+        health: "지치지 않는 강철 체력! 오늘 하루는 피로가 뭔지 모르고 지나갑니다.",
+        item: "따뜻한 음료",
+        color: "황금빛 골드",
+        tip: "오늘 모임에서 제일 먼저 건배사를 하거나 칭찬을 건네면 모두에게 행운이 배로 돌아갑니다!"
+      },
+      {
+        grade: "극대길 (極大吉)",
+        title: "황금빛 타이밍의 주인공",
+        quote: "오늘 내리는 모든 결정은 정답입니다. 당신의 직감을 100% 믿으세요.",
+        wealth: "가성비와 럭키의 신! 딱 사고 싶었던 게 세일하거나 좋은 조건으로 옵니다.",
+        study: "막혔던 아이디어가 폭포수처럼 쏟아지며 모두의 박수를 받게 됩니다.",
+        love: "진심이 통하는 날! 어색했던 사이도 단숨에 베스트 프렌드로 발전합니다.",
+        health: "컨디션 최상! 밤새 수다 떨어도 내일 아침 개운하게 눈이 떠집니다.",
+        item: "손거울",
+        color: "버밀리온 레드",
+        tip: "오늘 메뉴 고르기나 가위바위보는 무조건 이 친구 의견을 따르세요! 무조건 성공합니다."
+      },
+      {
+        grade: "만사형통 대길",
+        title: "막혔던 길이 고속도로처럼!",
+        quote: "그동안 고민하던 일이 거짓말처럼 술술 풀리는 기적 같은 하루입니다.",
+        wealth: "나간 돈보다 더 큰 기쁨과 보상으로 되돌아오는 복주머니 같은 날.",
+        study: "시험, 발표, 회의 모두 대박! 준비한 것보다 훨씬 좋은 결과가 나옵니다.",
+        love: "귀인이 바로 옆에 있습니다. 지금 함께 있는 친구들이 최고의 복덩이!",
+        health: "어깨가 가볍고 기분이 상쾌해지는 하루. 웃을 일이 끊이지 않습니다.",
+        item: "귀여운 볼펜",
+        color: "크림 아이보리",
+        tip: "걱정했던 고민이 있다면 오늘 친구들에게 털어놓아 보세요. 마법처럼 해결책이 나옵니다!"
+      },
+      {
+        grade: "황금 대길 (黃金大吉)",
+        title: "걸어 다니는 럭키 박스",
+        quote: "당신이 가는 곳마다 웃음과 좋은 소식이 함께 따라다닙니다.",
+        wealth: "예상치 못한 용돈, 쿠폰, 할인, 또는 맛있는 디저트가 생길 확률 100%!",
+        study: "중요한 핵심만 쏙쏙 눈에 들어옵니다. 칭찬과 인정을 한 몸에 받습니다.",
+        love: "첫인상부터 끝인상까지 완벽! 당신의 매력이 가장 빛나는 날입니다.",
+        health: "소화도 잘 되고 잠도 푹 자는 행복한 신체 리듬을 유지합니다.",
+        item: "향기로운 핸드크림",
+        color: "로즈 핑크",
+        tip: "오늘 다 같이 사진을 찍으면 이 친구가 센터! 찍은 사진이 인생샷이 됩니다."
+      },
+      {
+        grade: "대길 (大吉)",
+        title: "소확행이 대확행으로!",
+        quote: "작은 친절과 미소가 커다란 행운의 눈덩이가 되어 돌아옵니다.",
+        wealth: "지갑은 두둑하게, 마음은 풍요롭게 채워지는 알짜배기 하루.",
+        study: "미뤄뒀던 일을 오늘 시작하면 생각보다 너무 쉬워서 깜짝 놀랍니다.",
+        love: "오래 알고 지낸 친구에게서 감동적인 한마디를 듣게 됩니다.",
+        health: "가벼운 산책만 해도 에너지가 200% 충전되는 맑은 기운입니다.",
+        item: "이어폰",
+        color: "민트 그린",
+        tip: "양옆에 앉은 친구에게 '오늘 진짜 멋지다/예쁘다'고 진심으로 한마디 해주세요!"
+      },
+      {
+        grade: "천운 대길 (天運大吉)",
+        title: "하늘이 내려준 완벽한 하루",
+        quote: "우연처럼 찾아온 기회가 당신의 앞날을 반짝이게 밝혀줍니다.",
+        wealth: "복권이라도 하나 사고 싶어지는 날! 작은 행운의 기운이 가득합니다.",
+        study: "어려운 문제도 단번에 감이 잡히며, 주변의 든든한 도움을 받습니다.",
+        love: "호감 있는 사람이나 소중한 친구와 타이밍이 기가 막히게 맞아떨어집니다.",
+        health: "눈이 맑고 머리가 개운! 어떤 일도 거뜬히 해낼 활력이 넘칩니다.",
+        item: "메모지 / 스티커",
+        color: "스카이 블루",
+        tip: "오늘 들른 카페나 식당의 가장 맛있는 메뉴를 추천해 주세요. 100% 대만족!"
+      },
+      {
+        grade: "행복 대길 (幸福大吉)",
+        title: "웃음소리만 가득한 축제의 날",
+        quote: "오늘의 즐거움이 일주일, 아니 한 달 내내 든든한 에너지가 됩니다.",
+        wealth: "기분 좋게 쓴 만큼 더 좋은 기회와 수입으로 돌아오는 선순환!",
+        study: "재미있게 즐기다 보니 어느새 결과물도 최고 수준으로 완성됩니다.",
+        love: "개그 코드가 찰떡같이 맞아 배꼽 잡으며 웃을 일이 생깁니다.",
+        health: "웃음이 최고의 보약! 스트레스 지수가 0%로 수렴하는 날입니다.",
+        item: "캔디 / 초콜릿",
+        color: "레몬 옐로우",
+        tip: "오늘의 분위기 메이커 당첨! 친구들과의 재미있는 에피소드를 하나 풀어주세요."
+      },
+      {
+        grade: "인기폭발 대길",
+        title: "모임의 중심, 주인공은 바로 당신",
+        quote: "당신의 따뜻한 에너지가 주변 사람들의 마음까지 환하게 비춥니다.",
+        wealth: "사람을 통해 좋은 정보나 꿀팁, 맛있는 음식이 들어오는 날.",
+        study: "팀워크 최상! 함께 하면 혼자 할 때보다 10배는 좋은 성과를 냅니다.",
+        love: "숨겨왔던 센스가 폭발합니다. 주변에서 '너 정말 좋다'는 말을 듣습니다.",
+        health: "기분 좋은 긴장감과 설렘 덕분에 하루 종일 텐션이 높습니다.",
+        item: "립밤",
+        color: "코랄 오렌지",
+        tip: "이 친구가 오늘 하루 동안 '사랑해' 또는 '고마워'를 3번 말하면 소원이 이루어집니다!"
+      },
+      {
+        grade: "대대길 (大大吉)",
+        title: "기분 좋은 반전이 기다린다!",
+        quote: "기대하지 않았던 곳에서 '이게 진짜 된다고?' 싶은 일이 일어납니다.",
+        wealth: "생각지도 못한 곳에서 이득을 보거나 공짜로 즐기는 행운이 옵니다.",
+        study: "실수할 뻔한 것도 오히려 더 좋은 결과로 이어지는 전화위복의 기운!",
+        love: "먼저 연락해 보세요. 기다렸다는 듯 반가운 답장이 바로 날아옵니다.",
+        health: "몸도 마음도 깃털처럼 가벼워져 어디든 떠나고 싶어지는 활력!",
+        item: "귀여운 키링",
+        color: "라벤더 퍼플",
+        tip: "지금 바로 친구 중 한 명과 하이파이브를 하세요. 둘 다 금전운이 상승합니다!"
+      },
+      {
+        grade: "청춘 대길 (靑春大吉)",
+        title: "지금 이 순간이 인생의 하이라이트",
+        quote: "망설이지 말고 도전하세요. 지금 시작하는 일은 반드시 빛을 봅니다.",
+        wealth: "미래를 위한 좋은 투자나 선택을 하게 되는 똑똑한 하루.",
+        study: "머리가 맑아지고 새로운 것을 배우는 속도가 평소의 두 배입니다.",
+        love: "설레는 대화, 따뜻한 공감 덕분에 마음이 몽글몽글해집니다.",
+        health: "청춘 그 자체! 활기찬 걸음걸이에서 좋은 기운이 뿜어져 나옵니다.",
+        item: "운동화",
+        color: "에메랄드",
+        tip: "오늘 함께한 친구들에게 소소한 간식이나 칭찬 쿠폰을 쏘면 복이 두 배로!"
+      },
+      {
+        grade: "달달한 대길",
+        title: "설탕 200% 충전, 달콤한 하루",
+        quote: "피곤함은 싹 녹고, 기분 좋은 칭찬과 달콤한 행운만 남습니다.",
+        wealth: "맛있는 걸 아낌없이 먹고도 지갑이 든든하게 지켜지는 날.",
+        study: "칭찬은 고래도 춤추게 한다! 선생님/상사/동료에게 인정받습니다.",
+        love: "서로 배려하고 아끼는 마음이 깊어져 행복 지수가 폭발합니다.",
+        health: "달콤한 휴식으로 에너지를 완벽하게 충전할 수 있는 날입니다.",
+        item: "달콤한 디저트",
+        color: "밀크티 브라운",
+        tip: "오늘 모임에서 이 친구에게 맛있는 한 입을 양보해 주면 모두에게 대길이 옵니다!"
+      },
+      {
+        grade: "무적 대길 (無敵大吉)",
+        title: "어떤 장애물도 가볍게 점프!",
+        quote: "당신에게는 오늘 어떤 어려운 일도 가볍게 넘길 수 있는 힘이 있습니다.",
+        wealth: "필요한 순간에 딱 맞춰 돈이 모이거나 좋은 조건이 찾아옵니다.",
+        study: "남들이 어려워하는 일도 당신이 손대면 깔끔하게 정리됩니다.",
+        love: "솔직하고 당당한 모습이 주변 사람들에게 큰 믿음을 줍니다.",
+        health: "파워풀한 하루! 운동이나 활동적인 놀이를 하기에 완벽합니다.",
+        item: "손목시계",
+        color: "네이비 블루",
+        tip: "오늘 친구들이 고민을 말하면 '다 잘 될 거야!'라고 크게 외쳐주세요!"
+      },
+      {
+        grade: "반짝이는 대길",
+        title: "별빛처럼 빛나는 아이디어 뱅크",
+        quote: "무심코 던진 당신의 한마디가 모두를 살리는 신의 한 수가 됩니다.",
+        wealth: "센스 있는 소비로 만족감이 극대화되는 스마트한 하루.",
+        study: "창의력 대폭발! 평소보다 훨씬 멋진 결과물을 만들어냅니다.",
+        love: "당신의 유머 감각과 센스에 주변 사람들이 푹 빠지게 됩니다.",
+        health: "머리가 맑고 기분이 상쾌해 창의적인 영감이 샘솟습니다.",
+        item: "반짝이는 액세서리",
+        color: "실버 화이트",
+        tip: "오늘 친구들의 별명을 기분 좋고 멋있게 지어주면 인맥운이 상승합니다!"
+      },
+      {
+        grade: "든든한 대길",
+        title: "믿고 의지할 수 있는 행복의 기둥",
+        quote: "당신 곁에 있는 것만으로도 친구들은 큰 위로와 용기를 얻습니다.",
+        wealth: "조금씩 모아둔 복이 오늘 큰 기쁨으로 한꺼번에 터집니다.",
+        study: "차근차근 쌓아온 실력이 드디어 빛을 발해 좋은 평가를 받습니다.",
+        love: "변치 않는 우정과 깊은 신뢰를 다시 한 번 확인하는 날입니다.",
+        health: "안정적이고 편안한 컨디션으로 밤까지 기분 좋게 보낼 수 있습니다.",
+        item: "머그컵",
+        color: "포레스트 그린",
+        tip: "이 친구의 어깨를 톡톡 두드려 주면 서로의 액운이 100% 사라집니다!"
+      },
+      {
+        grade: "신나는 대길",
+        title: "도파민 대신 행운이 팡팡!",
+        quote: "지루할 틈이 전혀 없는, 재미있고 기분 좋은 일들이 연달아 생깁니다.",
+        wealth: "소소한 이벤트나 뽑기, 내기에서 뜻밖의 승리를 거두는 날.",
+        study: "하기 싫었던 일도 친구와 함께하니 놀이처럼 금방 끝납니다.",
+        love: "새로운 모임이나 대화에서 예상치 못한 즐거움을 발견합니다.",
+        health: "발걸음이 둥실둥실 떠다니는 듯한 가볍고 신나는 컨디션!",
+        item: "카메라 / 스마트폰",
+        color: "선셋 오렌지",
+        tip: "오늘 다 같이 재밌는 포즈로 기념사진을 한 장 남기면 행운이 영원히 간직됩니다!"
+      },
+      {
+        grade: "평온한 대길",
+        title: "마음이 따뜻해지는 힐링 타임",
+        quote: "서두르지 않아도 괜찮아요. 지금 이 속도 그대로도 완벽합니다.",
+        wealth: "무럭무럭 쌓이는 재물운! 욕심내지 않아도 자연스럽게 채워집니다.",
+        study: "차분한 집중력으로 실수 없이 깔끔하게 목표를 달성합니다.",
+        love: "편안한 대화 속에서 서로에 대한 고마움이 새록새록 피어납니다.",
+        health: "푹신한 이불 속처럼 마음이 포근하고 스트레스가 없는 하루.",
+        item: "따뜻한 차 / 담요",
+        color: "베이지",
+        tip: "오늘 하루 중 가장 좋았던 순간을 친구들에게 한 가지씩 공유해 보세요!"
+      },
+      {
+        grade: "금의환향 대길",
+        title: "승리의 깃발을 꽂는 날",
+        quote: "노력했던 시간은 절대 배신하지 않습니다. 이제 보상을 받을 차례!",
+        wealth: "당신의 가치와 실력이 정당한 보상으로 돌아오는 뿌듯한 날.",
+        study: "원하는 목표에 한 걸음 더 크게 다가서는 결정적인 하루입니다.",
+        love: "주변에서 당신을 진심으로 자랑스러워하고 축하해 줍니다.",
+        health: "자신감이 넘쳐 얼굴에 건강한 생기가 환하게 돕니다.",
+        item: "향수",
+        color: "로열 골드",
+        tip: "스스로에게 '오늘도 고생 많았어!'라고 말해주면 내일은 더 큰 대길이 옵니다!"
+      },
+      {
+        grade: "인연 대길 (因緣大吉)",
+        title: "최고의 사람들과 함께하는 기적",
+        quote: "지금 당신 곁에 있는 인연이 앞으로의 인생을 더욱 풍성하게 만듭니다.",
+        wealth: "친구와 함께 나눌수록 복과 기쁨이 곱절로 늘어나는 날.",
+        study: "조언을 구하면 최고의 멘토를 만나 쉽게 해결책을 얻습니다.",
+        love: "진심이 담긴 대화로 관계가 한층 더 깊고 단단해집니다.",
+        health: "좋은 사람들과 함께 웃으며 면역력까지 쑥쑥 올라가는 날.",
+        item: "우정 템 / 커플 템",
+        color: "피치 핑크",
+        tip: "오늘 가장 고마운 친구에게 손 하트(또는 큰 하트)를 보내주세요!"
+      },
+      {
+        grade: "만복 대길 (萬福大吉)",
+        title: "만 가지 복이 한꺼번에 우르르!",
+        quote: "창문을 열어두세요. 기분 좋은 행운의 바람이 집 안 가득 불어옵니다.",
+        wealth: "돈 걱정 없이 맛있는 걸 나누고 기분 좋게 즐기는 넉넉한 하루.",
+        study: "시작이 반! 오늘 가볍게 시작한 일이 나중에 큰 대박으로 이어집니다.",
+        love: "오해는 눈 녹듯 사라지고, 서로의 장점만 반짝반짝 보입니다.",
+        health: "컨디션 최상! 평소보다 훨씬 활기찬 하루를 보내게 됩니다.",
+        item: "수건 / 손수건",
+        color: "화이트",
+        tip: "오늘 다 같이 '우리 모두 대길이다!'라고 한 번 외치고 시작해 보세요!"
+      },
+      {
+        grade: "스페셜 초대길",
+        title: "올해의 복, 오늘 다 당겨받기!",
+        quote: "축하합니다! 숨겨진 황금 제비를 뽑은 당신은 진짜 행운아입니다.",
+        wealth: "예상치 못한 행운이 연달아 찾아와 입가에 미소가 떠나지 않습니다.",
+        study: "당신의 재능이 돋보이며 원하는 모든 일에서 1등 기운을 받습니다.",
+        love: "모든 사람의 부러움을 살 만큼 따뜻하고 행복한 하루가 됩니다.",
+        health: "기적처럼 개운하고 활력이 넘치는 최상의 컨디션입니다.",
+        item: "좋아하는 노래",
+        color: "레인보우 (모든 색)",
+        tip: "황금 제비 당첨! 친구들에게 오늘 하루 동안 소원권 1개를 당당히 써보세요!"
+      }
+    ];
+
+    const KANJI_NUMS = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十"];
+
+    // ---------------------------------------------------------
+    // 2. State & Elements
+    // ---------------------------------------------------------
+    let isDrawing = false;
+    let soundEnabled = true;
+    let history = [];
+    let currentResult = null;
+    let lastFortuneIndex = -1;
+
+    const drawStage = document.getElementById('draw-stage');
+    const resultStage = document.getElementById('result-stage');
+    const omikujiBox = document.getElementById('omikuji-box');
+    const omikujiBoxWrapper = document.getElementById('omikuji-box-wrapper');
+    const woodenStick = document.getElementById('wooden-stick');
+    const stickNumberEl = document.getElementById('stick-number');
+    const rattleFx = document.getElementById('rattle-fx');
+    const rattleFx2 = document.getElementById('rattle-fx-2');
+    const statusText = document.getElementById('status-text');
+    const drawBtn = document.getElementById('draw-btn');
+    const friendNameInput = document.getElementById('friend-name');
+    const retryBtn = document.getElementById('retry-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const historyList = document.getElementById('history-list');
+    const historyCount = document.getElementById('history-count');
+    const emptyHistory = document.getElementById('empty-history');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+    const soundToggle = document.getElementById('sound-toggle');
+    const soundIcon = document.getElementById('sound-icon');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+
+    // ---------------------------------------------------------
+    // 3. Simple Web Audio Sound Effects (No External URLs)
+    // ---------------------------------------------------------
+    let audioCtx = null;
+    function ensureAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playRattleSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const times = [0, 0.14, 0.28, 0.42, 0.56, 0.72];
+        times.forEach((t) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220 + Math.random() * 140, audioCtx.currentTime + t);
+          osc.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + t + 0.06);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime + t);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + t);
+          osc.stop(audioCtx.currentTime + t + 0.08);
+        });
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    function playChimeSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        // Happy Japanese-style pentatonic chime (C5, E5, G5, C6)
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.6);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.09);
+          osc.stop(audioCtx.currentTime + idx * 0.09 + 0.65);
+        });
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? '효과음이 켜졌어요' : '효과음이 꺼졌어요', soundEnabled ? '🔔' : '🔕');
+    });
+
+    // ---------------------------------------------------------
+    // 4. Falling Cherry Blossom Petals
+    // ---------------------------------------------------------
+    function createPetals() {
+      const container = document.getElementById('petals-container');
+      const petalCount = 16;
+      for (let i = 0; i < petalCount; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = 10 + Math.random() * 10;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.75}px`;
+        petal.style.left = `${Math.random() * 100}%`;
+        petal.style.animationDuration = `${8 + Math.random() * 10}s`;
+        petal.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(petal);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. Toast Notification Helper
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(message, icon = '✨') {
+      toastText.textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-6');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-6');
+      }, 2200);
+    }
+
+    // ---------------------------------------------------------
+    // 6. Core Draw Logic
+    // ---------------------------------------------------------
+    function getRandomFortune() {
+      let idx = Math.floor(Math.random() * FORTUNES.length);
+      // Avoid exact immediate duplicate if possible
+      if (FORTUNES.length > 1 && idx === lastFortuneIndex) {
+        idx = (idx + 1) % FORTUNES.length;
+      }
+      lastFortuneIndex = idx;
+      return {
+        index: idx,
+        stickNo: idx + 1,
+        kanji: KANJI_NUMS[idx] || String(idx + 1),
+        data: FORTUNES[idx]
+      };
+    }
+
+    function startDraw() {
+      if (isDrawing) return;
+      isDrawing = true;
+
+      const rawName = friendNameInput.value.trim();
+      const drawerName = rawName ? rawName : `행운의 친구 ${history.length + 1}`;
+
+      drawBtn.disabled = true;
+      drawBtn.classList.add('opacity-70');
+      statusText.textContent = '좋은 기운을 모아 제비통을 흔드는 중...';
+
+      // Start rattle sound & animation
+      playRattleSound();
+      omikujiBox.classList.remove('shaking');
+      woodenStick.classList.remove('stick-active');
+      woodenStick.style.opacity = '0';
+      void omikujiBox.offsetWidth; // trigger reflow
+      omikujiBox.classList.add('shaking');
+      rattleFx.classList.remove('hidden');
+      rattleFx2.classList.remove('hidden');
+
+      const picked = getRandomFortune();
+
+      // After shaking, pop stick out
+      setTimeout(() => {
+        rattleFx.classList.add('hidden');
+        rattleFx2.classList.add('hidden');
+        stickNumberEl.textContent = picked.kanji;
+        woodenStick.classList.add('stick-active');
+        statusText.textContent = `제 ${picked.stickNo}번 제비가 나왔습니다!`;
+        playChimeSound();
+      }, 900);
+
+      // Reveal fortune paper slip
+      setTimeout(() => {
+        currentResult = {
+          name: drawerName,
+          stickNo: picked.stickNo,
+          ...picked.data,
+          time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+        };
+
+        renderResult(currentResult);
+        addHistory(currentResult);
+
+        drawStage.classList.add('hidden');
+        resultStage.classList.remove('hidden');
+        resultStage.classList.add('flex');
+
+        // Reset animation states for next turn
+        omikujiBox.classList.remove('shaking');
+        woodenStick.classList.remove('stick-active');
+        drawBtn.disabled = false;
+        drawBtn.classList.remove('opacity-70');
+        isDrawing = false;
+      }, 1550);
+    }
+
+    function renderResult(res) {
+      document.getElementById('res-stick-no').textContent = res.stickNo;
+      document.getElementById('res-name').textContent = res.name;
+      document.getElementById('res-grade').textContent = res.grade;
+      document.getElementById('res-title').textContent = res.title;
+      document.getElementById('res-quote').textContent = `"${res.quote}"`;
+      document.getElementById('res-wealth').textContent = res.wealth;
+      document.getElementById('res-study').textContent = res.study;
+      document.getElementById('res-love').textContent = res.love;
+      document.getElementById('res-health').textContent = res.health;
+      document.getElementById('res-item').textContent = res.item;
+      document.getElementById('res-color').textContent = res.color;
+      document.getElementById('res-tip').textContent = res.tip;
+
+      // Re-trigger slip reveal animation
+      const card = document.getElementById('fortune-card');
+      card.classList.remove('slip-reveal');
+      void card.offsetWidth;
+      card.classList.add('slip-reveal');
+    }
+
+    function resetToDraw() {
+      friendNameInput.value = '';
+      statusText.textContent = '다음 친구! 제비통을 누르거나 버튼을 눌러주세요.';
+      resultStage.classList.add('hidden');
+      resultStage.classList.remove('flex');
+      drawStage.classList.remove('hidden');
+      friendNameInput.focus();
+    }
+
+    // ---------------------------------------------------------
+    // 7. Copy Result to Clipboard (KakaoTalk / Group Chat Ready)
+    // ---------------------------------------------------------
+    function copyResult() {
+      if (!currentResult) return;
+      const r = currentResult;
+      const text =
+`⛩️ [신사 오미쿠지 결과]
+👤 ${r.name}님의 제비 (#${r.stickNo}번)
+✨ 등급: ${r.grade}
+📜 "${r.title}"
+- ${r.quote}
+
+💰 재물운: ${r.wealth}
+📚 학업/업무운: ${r.study}
+💕 연애/대인운: ${r.love}
+🍀 건강/활력운: ${r.health}
+
+🎁 럭키 아이템: ${r.item} / 색상: ${r.color}
+🎯 친구 미션: ${r.tip}`;
+
+      // Safe copy using document.execCommand('copy') for iframe compatibility
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('결과가 복사됐어요! 단톡방에 붙여넣어 보세요!', '📋');
+      } catch (err) {
+        showToast('복사에 실패했어요. 다시 시도해 주세요.', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ---------------------------------------------------------
+    // 8. Group History Log
+    // ---------------------------------------------------------
+    function addHistory(res) {
+      history.unshift(res);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyCount.textContent = history.length;
+      if (history.length === 0) {
+        historyList.innerHTML = '';
+        historyList.appendChild(emptyHistory);
+        return;
+      }
+
+      historyList.innerHTML = history.map((item, idx) => `
+        <div class="bg-white/90 border border-gold/30 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm hover:border-vermilion/40 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-vermilion/10 text-vermilion font-serif font-black text-sm flex items-center justify-center shrink-0">
+              ${history.length - idx}
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-ink text-sm sm:text-base">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] font-bold bg-gold/20 text-[#8F6F16] px-2 py-0.5 rounded-full border border-gold/40">
+                  ${escapeHtml(item.grade)}
+                </span>
+              </div>
+              <div class="text-xs text-ink/70 mt-0.5">
+                "${escapeHtml(item.title)}"
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-ink/60 sm:text-right pl-12 sm:pl-0">
+            <span class="bg-washi px-2 py-1 rounded-lg border border-ink/10">🎁 ${escapeHtml(item.item)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function clearHistory() {
+      if (history.length === 0) return;
+      history = [];
+      renderHistory();
+      showToast('뽑기 기록이 깔끔하게 초기화되었어요!', '🧹');
+    }
+
+    // ---------------------------------------------------------
+    // 9. Event Listeners & Init
+    // ---------------------------------------------------------
+    drawBtn.addEventListener('click', startDraw);
+    omikujiBoxWrapper.addEventListener('click', startDraw);
+    retryBtn.addEventListener('click', resetToDraw);
+    copyBtn.addEventListener('click', copyResult);
+    clearHistoryBtn.addEventListener('click', clearHistory);
+
+    friendNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        startDraw();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      createPetals();
+    });
+  </script>
+</body>
+</html>
